@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<!-- index.html: the first page of CivicLens.
+     Today it only has a "Check backend" button. Later (Day 6) this page
+     becomes the "Report a problem" form. -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <!-- Makes the page fit phone screens instead of showing a tiny desktop page. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CivicLens: report road problems</title>
+
+  <!-- An empty icon, so the browser stops asking the server for /favicon.ico. -->
+  <link rel="icon" href="data:,">
+
+  <!-- All our styles live in one file. -->
+  <link rel="stylesheet" href="css/style.css">
+
+  <!-- type="module" lets main.js use `import` to load api.js.
+       A module script also waits until the HTML below has loaded,
+       so main.js can safely look for the button. -->
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <!-- Header, main and footer each hold a .container,
+       which keeps the content centred and lined up on the left. -->
+  <header class="site-header">
+    <div class="container">
+      <a class="logo" href="index.html">CivicLens</a>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <section class="intro">
+        <h1>Report potholes, cracks and garbage</h1>
+        <p>
+          Take a photo of the problem. CivicLens spots what it is, scores how
+          serious it is, and puts it on a public map so the city can fix the
+          worst problems first.
+        </p>
+      </section>
+
+      <!-- The health-check card. aria-labelledby tells screen readers
+           that the heading below is this section's name. -->
+      <section class="card" aria-labelledby="health-title">
+        <h2 id="health-title">Is the server awake?</h2>
+        <p class="muted">
+          Press the button to ask the backend if it is running.
+        </p>
+
+        <div class="card-row">
+          <!-- main.js finds this button by its id. -->
+          <button id="check-backend-btn" class="btn" type="button">
+            Check backend
+          </button>
+
+          <!-- main.js writes the answer here.
+               role="status" makes screen readers read out each new message. -->
+          <p id="health-status" class="status" role="status">
+            Not checked yet.
+          </p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>CivicLens student project, 2026–27</p>
+    </div>
+  </footer>
+</body>
+</html>
