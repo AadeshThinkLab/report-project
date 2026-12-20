@@ -4,3 +4,4 @@ data/
 *.db
 runs/
 __pycache__/
+.DS_Store
