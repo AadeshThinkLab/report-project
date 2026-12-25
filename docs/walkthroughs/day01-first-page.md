@@ -1,5 +1,9 @@
 # Day 1 (frontend): the first page and the "Check backend" button
 
+> **Old:** this is about the page from Day 1. The button and `main.js` are gone.
+> Today every page calls `/health` by itself. Read [frontend.md](frontend.md) for
+> the website as it is now.
+
 Today's drop is one page with one button. When you click it, the browser asks
 the server "are you alive?" (`GET /health`) and shows the answer under the button.
 It is small, but it is the same path every CivicLens feature will use:
