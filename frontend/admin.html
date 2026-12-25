@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<!-- admin.html: officials see all reports and change their status.
+     Hiding the content before the login only looks tidy. The real protection
+     is on the server: it refuses admin requests without the right password.
+     The code for this page is in js/admin.js. -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin | CivicLens</title>
+  <link rel="icon" href="img/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/admin.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header id="site-header" class="site-header"></header>
+
+  <main id="main">
+    <div class="container">
+      <h1>Reports</h1>
+
+      <!-- ui.js shows either the login box or the content, never both. -->
+      <section id="login-box" class="panel login" aria-labelledby="login-title" hidden>
+        <h2 id="login-title">Log in as an official</h2>
+        <form id="login-form" novalidate>
+          <div class="field">
+            <label for="token">Admin password</label>
+            <input type="password" id="token" autocomplete="current-password" aria-describedby="token-error">
+            <p id="token-error" class="field-error"></p>
+          </div>
+          <button type="submit" class="btn">Log in</button>
+        </form>
+      </section>
+
+      <div id="admin-content" hidden>
+        <div id="admin-layout" class="admin-layout">
+
+          <section class="report-list" aria-label="All reports">
+            <form id="filter-form" class="filter-bar">
+              <div>
+                <label for="filter-status">Status</label>
+                <select id="filter-status" name="status">
+                  <option value="">All</option>
+                  <option value="submitted">Submitted</option>
+                  <option value="verified">Verified</option>
+                  <option value="in_progress">In progress</option>
+                  <option value="resolved">Resolved</option>
+                  <option value="rejected">Rejected</option>
+                </select>
+              </div>
+              <div>
+                <label for="filter-category">Category</label>
+                <select id="filter-category" name="category">
+                  <option value="">All</option>
+                  <option value="pothole">Pothole</option>
+                  <option value="crack">Crack</option>
+                  <option value="garbage">Garbage</option>
+                </select>
+              </div>
+              <div>
+                <label for="filter-priority">Priority</label>
+                <select id="filter-priority" name="priority">
+                  <option value="">All</option>
+                  <option value="Critical">Critical</option>
+                  <option value="High">High</option>
+                  <option value="Medium">Medium</option>
+                  <option value="Low">Low</option>
+                </select>
+              </div>
+              <button type="button" id="logout-btn" class="btn btn-secondary">Log out</button>
+            </form>
+
+            <p id="list-status" role="status"></p>
+            <table id="report-table" class="table report-table" hidden>
+              <thead>
+                <tr>
+                  <th scope="col">Report</th>
+                  <th scope="col">Severity</th>
+                  <th scope="col">Status</th>
+                  <th scope="col" class="wide-only">Reported</th>
+                </tr>
+              </thead>
+              <!-- admin.js adds one row for each report. -->
+              <tbody id="report-rows"></tbody>
+            </table>
+          </section>
+
+          <!-- The side panel for one report -->
+          <aside id="side-panel" class="side-panel panel" aria-labelledby="panel-title" hidden>
+            <div class="row row-between field">
+              <h2 id="panel-title" tabindex="-1"></h2>
+              <button type="button" id="close-panel-btn" class="btn btn-secondary">Close</button>
+            </div>
+            <div id="panel-content" hidden>
+              <form id="status-form">
+                <div class="field">
+                  <label for="new-status">Status</label>
+                  <select id="new-status">
+                    <option value="submitted">Submitted</option>
+                    <option value="verified">Verified</option>
+                    <option value="in_progress">In progress</option>
+                    <option value="resolved">Resolved</option>
+                    <option value="rejected">Rejected</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="note">Note (optional)</label>
+                  <textarea id="note" rows="2" maxlength="500" aria-describedby="note-hint"></textarea>
+                  <p id="note-hint" class="hint">Everyone can read this on the Track page.</p>
+                </div>
+                <button type="submit" id="save-btn" class="btn field">Save</button>
+              </form>
+              <div id="panel-photo"></div>
+              <div id="panel-details" class="field"></div>
+              <h3>Severity</h3>
+              <div id="panel-severity" class="field"></div>
+              <h3>History</h3>
+              <div id="panel-history"></div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer id="site-footer" class="site-footer"></footer>
+  <noscript><p class="notice">CivicLens needs JavaScript. Please switch it on in your browser.</p></noscript>
+</body>
+</html>
