@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<!-- map.html: all reports on a map, with filters.
+     The code for this page is in js/map.js.
+     map.html?lat=30.9&lon=75.8 opens the map at that place. -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Map of all reports | CivicLens</title>
+  <link rel="icon" href="img/logo.svg" type="image/svg+xml">
+
+  <!-- Leaflet draws the map. Markercluster joins markers that are close
+       together. It needs Leaflet, so it must come after it. -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/MarkerCluster.css"
+        integrity="sha384-pmjIAcz2bAn0xukfxADbZIb3t8oRT9Sv0rvO+BR5Csr6Dhqq+nZs59P0pPKQJkEV" crossorigin="anonymous">
+  <link rel="stylesheet" href="css/style.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"
+          integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"
+          integrity="sha384-eXVCORTRlv4FUUgS/xmOyr66XBVraen8ATNLMESp92FKXLAMiKkerixTiBvXriZr" crossorigin="anonymous"></script>
+  <script type="module" src="js/map.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header id="site-header" class="site-header"></header>
+
+  <main id="main">
+    <div class="container">
+      <h1>Map of all reports</h1>
+
+      <div class="map-layout">
+        <!-- <details> can be opened and closed without JavaScript. -->
+        <details id="filters" class="map-filters panel" open>
+          <summary>Filters</summary>
+          <!-- All boxes of one group have the same name. map.js asks for all
+               checked values with that name. -->
+          <form id="filter-form">
+            <fieldset>
+              <legend>Category</legend>
+              <label class="check"><input type="checkbox" name="category" value="pothole" checked> Pothole</label>
+              <label class="check"><input type="checkbox" name="category" value="crack" checked> Crack</label>
+              <label class="check"><input type="checkbox" name="category" value="garbage" checked> Garbage</label>
+            </fieldset>
+            <fieldset>
+              <legend>Status</legend>
+              <label class="check"><input type="checkbox" name="status" value="submitted" checked> Submitted</label>
+              <label class="check"><input type="checkbox" name="status" value="verified" checked> Verified</label>
+              <label class="check"><input type="checkbox" name="status" value="in_progress" checked> In progress</label>
+              <label class="check"><input type="checkbox" name="status" value="resolved" checked> Resolved</label>
+              <label class="check"><input type="checkbox" name="status" value="rejected" checked> Rejected</label>
+            </fieldset>
+            <fieldset>
+              <legend>Priority</legend>
+              <label class="check"><input type="checkbox" name="priority" value="Low" checked> Low</label>
+              <label class="check"><input type="checkbox" name="priority" value="Medium" checked> Medium</label>
+              <label class="check"><input type="checkbox" name="priority" value="High" checked> High</label>
+              <label class="check"><input type="checkbox" name="priority" value="Critical" checked> Critical</label>
+            </fieldset>
+          </form>
+        </details>
+
+        <div>
+          <!-- role="status": screen readers read the new text after a change -->
+          <p id="map-status" role="status">Loading reports…</p>
+          <div id="map" class="map map-large"></div>
+          <ul class="legend" aria-label="Legend">
+            <li><span class="pin pin-pothole" aria-hidden="true">P</span> Pothole</li>
+            <li><span class="pin pin-crack" aria-hidden="true">C</span> Crack</li>
+            <li><span class="pin pin-garbage" aria-hidden="true">G</span> Garbage</li>
+            <li><span class="pin pin-group" aria-hidden="true">12</span> Several reports, click to zoom in</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer id="site-footer" class="site-footer"></footer>
+  <noscript><p class="notice">CivicLens needs JavaScript. Please switch it on in your browser.</p></noscript>
+</body>
+</html>

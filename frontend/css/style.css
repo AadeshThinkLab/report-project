@@ -444,6 +444,10 @@ img {
   text-align: center;
 }
 
+.empty:empty {
+  padding: 0;                   /* no text: take no space */
+}
+
 /* An important hint inside a page */
 .notice {
   max-width: none;
@@ -875,6 +879,11 @@ legend {
   display: flex;
   align-items: center;
   gap: var(--space-1);
+}
+
+.map-filters {
+  padding-top: var(--space-1);
+  padding-bottom: var(--space-1);
 }
 
 .map-filters summary {
