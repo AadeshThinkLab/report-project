@@ -17,6 +17,7 @@ from fastapi.staticfiles import StaticFiles
 
 from backend import config
 from backend.db import create_tables
+from backend.detector_onnx import load_model
 from backend.errors import add_error_handlers
 
 # One place to change the version number. /health reports it.
@@ -35,11 +36,10 @@ logger = logging.getLogger("civiclens")
 async def lifespan(app: FastAPI):
     """Code before `yield` runs once, when the server starts."""
     create_tables()
+    load_model()  # now, so that the first visitor does not have to wait for it
 
     if not config.ADMIN_TOKEN:
         logger.warning("ADMIN_TOKEN is not set: all admin routes will answer 401.")
-    if not config.MODEL_PATH.exists():
-        logger.warning("No model at %s: the AI will find nothing.", config.MODEL_PATH)
     # Render sets the variable RENDER by itself. Its disk is wiped on restart.
     if os.getenv("RENDER") and config.DATABASE_URL.startswith("sqlite"):
         logger.warning("SQLite on Render: ALL REPORTS ARE LOST on restart. Set DATABASE_URL.")
