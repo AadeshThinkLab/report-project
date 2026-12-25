@@ -2,6 +2,7 @@
 
 import base64
 import logging
+import threading
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Form, HTTPException, Query, Response, UploadFile
@@ -12,7 +13,7 @@ from backend.db import get_session
 from backend.detector_onnx import detect, draw_boxes
 from backend.duplicates import find_duplicates
 from backend.models import Report, StatusHistory, without_photos
-from backend.photos import read_photo, to_jpeg
+from backend.photos import Photo, read_photo, to_jpeg
 from backend.schemas import (
     Category,
     CategoryFilter,
@@ -36,8 +37,20 @@ router = APIRouter(prefix="/api/v1", tags=["reports"])
 # Below this confidence a person should check the AI's answer.
 SURE_ENOUGH = 0.5
 
+# A lock is like the key to a single toilet: whoever has it goes in, the
+# others wait. Opening a photo and running the AI both need a lot of memory.
+# Several at once could need more than Render's free 512 MB.
+one_at_a_time = threading.Lock()
+
 
 # ---------- Helpers ----------
+def analyse(image: UploadFile) -> tuple[Photo, list[dict]]:
+    """Open the photo and run the AI on it, one visitor after the other."""
+    with one_at_a_time:
+        photo = read_photo(image)
+        return photo, detect(photo.pixels)
+
+
 def is_unsure(detections: list[dict]) -> bool:
     """True if the AI found nothing, or its best guess is weak."""
     return not detections or detections[0]["confidence"] < SURE_ENOUGH
@@ -78,8 +91,7 @@ def to_report_out(session: Session, report: Report, shape=ReportOut):
 @router.post("/detect", response_model=DetectResult)
 def detect_problems(image: UploadFile):
     """Look at a photo and say what is in it. Nothing is saved."""
-    photo = read_photo(image)
-    detections = detect(photo.pixels)
+    photo, detections = analyse(image)
     annotated = to_jpeg(draw_boxes(photo.pixels, detections))
 
     # The AI looked at the smaller copy, but the contract promises boxes in
@@ -115,8 +127,7 @@ def create_report(
     """Save a new report."""
     # 1. Run the AI again. We never trust a result sent by the browser,
     #    because anyone can change what their browser sends.
-    photo = read_photo(image)
-    detections = detect(photo.pixels)
+    photo, detections = analyse(image)
 
     # 2. Choose the category: the most confident detection wins. The
     #    citizen's own choice only counts if the AI found nothing.

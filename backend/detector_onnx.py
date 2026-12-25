@@ -8,7 +8,6 @@ on 640x640 squares, and simply stretching the photo would deform the potholes.
 """
 
 import logging
-import threading
 
 import cv2
 import numpy as np
@@ -30,9 +29,6 @@ COLOURS = {"pothole": (40, 40, 220), "crack": (0, 140, 255), "garbage": (60, 160
 
 # The loaded model. We load it once and keep it, because loading is slow.
 _model = None
-# Only one photo at a time goes through the model. Two at once could need more
-# memory than Render's free 512 MB.
-_lock = threading.Lock()
 
 
 def load_model():
@@ -134,13 +130,12 @@ def read_output(
 # ---------- What the routes use ----------
 def detect(pixels: np.ndarray) -> list[dict]:
     """Find potholes, cracks and garbage in a photo. Most confident first."""
-    with _lock:
-        model = load_model()
-        if model is None:
-            return []
-        square, scale, left, top = letterbox(pixels)
-        input_name = model.get_inputs()[0].name
-        output = model.run(None, {input_name: prepare(square)})[0]  # (1, 300, 6)
+    model = load_model()
+    if model is None:
+        return []
+    square, scale, left, top = letterbox(pixels)
+    input_name = model.get_inputs()[0].name
+    output = model.run(None, {input_name: prepare(square)})[0]  # (1, 300, 6)
 
     height, width = pixels.shape[:2]
     return read_output(output[0], scale, left, top, width, height)

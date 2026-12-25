@@ -22,9 +22,9 @@ ALLOWED_FORMATS = ["JPEG", "PNG", "WEBP"]
 # and it saves memory and database space.
 MAX_SIDE = 1600
 
-# A small file can still hold a gigantic picture that would fill the server's
-# memory. 60 million pixels allows the 50-megapixel mode of phones.
-MAX_PIXELS = 60_000_000
+# A small file can still hold a gigantic picture. Unpacked in memory, every
+# pixel needs 4 bytes: 30 million pixels = 120 MB. Render has only 512 MB.
+MAX_PIXELS = 30_000_000
 
 JPEG_QUALITY = 85
 
@@ -62,14 +62,18 @@ def read_photo(upload: UploadFile) -> Photo:
         raise too_many_pixels
     except Exception:
         raise not_a_photo
-    if image.width * image.height > MAX_PIXELS:
-        raise too_many_pixels
 
     # 3. Read the extra information before resizing throws it away.
     gps = read_gps(image)
     width, height = image.size
     if image.getexif().get(ORIENTATION) in SIDEWAYS:
         width, height = height, width
+
+    # A JPEG can be unpacked directly at 1/2, 1/4 or 1/8 of its size. That
+    # makes even a 48-megapixel phone photo cheap. (Does nothing for PNG/WebP.)
+    image.draft("RGB", (MAX_SIDE, MAX_SIDE))
+    if image.width * image.height > MAX_PIXELS:
+        raise too_many_pixels
 
     # 4. Shrink, rotate, and make sure we have plain red-green-blue.
     try:

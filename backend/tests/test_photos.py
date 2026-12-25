@@ -52,6 +52,12 @@ def test_damaged_photo_is_refused():
     assert error.value.status_code == 415
 
 
+def test_huge_jpeg_is_fine_because_it_opens_at_half_size():
+    photo = read_photo(upload(Image.new("RGB", (8000, 6000))))  # 48 megapixels
+    assert (photo.original_width, photo.original_height) == (8000, 6000)
+    assert photo.pixels.shape == (1200, 1600, 3)
+
+
 def test_too_many_pixels_is_refused():
     # One flat colour compresses so well that the file is tiny.
     with pytest.raises(HTTPException) as error:
