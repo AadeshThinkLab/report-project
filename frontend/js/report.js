@@ -20,7 +20,6 @@ const MAX_DESCRIPTION = 500;
 // ---------- 1. The parts of the page we need ----------
 const form = document.querySelector("#report-form");
 const photoInput = document.querySelector("#photo");
-const preview = document.querySelector("#preview");
 const annotatedFigure = document.querySelector("#annotated-figure");
 const analyseButton = document.querySelector("#analyse-btn");
 const analysisBox = document.querySelector("#analysis");
@@ -36,6 +35,7 @@ const submitButton = document.querySelector("#submit-btn");
 
 // ---------- 2. What the page remembers ----------
 let analysis = null;          // the answer of /detect for the current photo
+let previewUrl = "";          // the temporary address of the current photo
 let locationSource = "manual"; // "exif" (from the photo), "map" or "manual" (typed)
 let marker = null;            // the pin on the map
 
@@ -77,10 +77,12 @@ function showPhoto() {
 
   // An object URL is a temporary address for a file on this computer. We can
   // show the photo with it before anything is uploaded.
-  URL.revokeObjectURL(preview.src); // free the memory of the old photo
+  URL.revokeObjectURL(previewUrl); // free the memory of the old photo
   document.querySelector("#photos").hidden = problem !== "";
   if (!problem) {
-    preview.src = URL.createObjectURL(file);
+    previewUrl = URL.createObjectURL(file);
+    document.querySelector("#preview").replaceChildren(
+      make("img", { src: previewUrl, alt: "The photo you chose" }));
   }
 }
 
@@ -129,7 +131,11 @@ function showAnalysis() {
 
   // The picture arrives as base64: a photo written as text. A "data:" address
   // turns it back into a picture.
-  document.querySelector("#annotated").src = `data:image/jpeg;base64,${analysis.annotated_image}`;
+  document.querySelector("#annotated").replaceChildren(
+    make("img", {
+      src: `data:image/jpeg;base64,${analysis.annotated_image}`,
+      alt: "Your photo with a box around each problem the AI found",
+    }));
   annotatedFigure.hidden = false;
 
   const rows = analysis.detections.map((detection) => {

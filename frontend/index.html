@@ -55,14 +55,15 @@
               <p id="photo-error" class="field-error"></p>
             </div>
 
-            <!-- The preview, and next to it the AI's result -->
+            <!-- The preview, and next to it the AI's result. report.js puts the
+                 two pictures into the empty boxes. -->
             <div id="photos" class="two-columns" hidden>
               <figure class="photo">
-                <img id="preview" alt="The photo you chose">
+                <div id="preview"></div>
                 <figcaption>Your photo</figcaption>
               </figure>
               <figure id="annotated-figure" class="photo" hidden>
-                <img id="annotated" alt="Your photo with a box around each problem the AI found">
+                <div id="annotated"></div>
                 <figcaption>What the AI found</figcaption>
               </figure>
             </div>
