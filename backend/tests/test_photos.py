@@ -45,8 +45,9 @@ def test_gif_is_refused():
     assert error.value.status_code == 415
 
 
-def test_damaged_photo_is_refused():
-    good = upload(Image.effect_noise((400, 400), 50)).file.read()
+@pytest.mark.parametrize("format", ["JPEG", "PNG", "WEBP"])
+def test_damaged_photo_is_refused(format):
+    good = upload(Image.effect_noise((400, 400), 50).convert("RGB"), format).file.read()
     with pytest.raises(HTTPException) as error:
         read_photo(UploadFile(BytesIO(good[: len(good) // 2])))
     assert error.value.status_code == 415
@@ -59,9 +60,11 @@ def test_huge_jpeg_is_fine_because_it_opens_at_half_size():
 
 
 def test_too_many_pixels_is_refused():
-    # One flat colour compresses so well that the file is tiny.
+    # One flat colour compresses so well that the file is tiny. We cut the file
+    # off: a 413 (not 415) proves that we refuse it before unpacking it.
+    file = upload(Image.new("L", (10_000, 7_000)), "PNG").file.read()
     with pytest.raises(HTTPException) as error:
-        read_photo(upload(Image.new("L", (10_000, 7_000)), "PNG"))
+        read_photo(UploadFile(BytesIO(file[: len(file) // 2])))
     assert error.value.status_code == 413
 
 
@@ -74,3 +77,11 @@ def test_stored_jpeg_has_no_gps():
     stored = Image.open(BytesIO(to_jpeg(photo.pixels)))
     assert stored.format == "JPEG"
     assert len(stored.getexif()) == 0
+
+
+@pytest.mark.parametrize("exif", [b"Exif\0\0garbage", b"Exif\0\0II*\0\xff\xff\xff\x7f", b"nonsense"])
+def test_broken_extra_information_does_not_matter(exif):
+    # Some apps write damaged EXIF data. The picture itself is still fine.
+    photo = read_photo(upload(Image.new("RGB", (400, 300)), exif=exif))
+    assert photo.pixels.shape == (300, 400, 3)
+    assert photo.gps is None

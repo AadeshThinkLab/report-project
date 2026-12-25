@@ -74,7 +74,8 @@ def letterbox(pixels: np.ndarray) -> tuple[np.ndarray, float, int, int]:
     """
     height, width = pixels.shape[:2]
     scale = min(INPUT_SIZE / width, INPUT_SIZE / height)
-    new_width, new_height = round(width * scale), round(height * scale)
+    # max(1, ...) because a very thin photo could otherwise round to 0 pixels.
+    new_width, new_height = max(1, round(width * scale)), max(1, round(height * scale))
     small = cv2.resize(pixels, (new_width, new_height), interpolation=cv2.INTER_LINEAR)
 
     left = (INPUT_SIZE - new_width) // 2

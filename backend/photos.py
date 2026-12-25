@@ -1,7 +1,7 @@
 """Turns an uploaded file into a photo we can safely use.
 
-Steps: check the size -> check that it really is a photo -> read the GPS ->
-make it smaller -> turn it the right way up.
+Steps: check the size -> check that it really is a photo -> check the pixels ->
+read the GPS -> make it smaller -> turn it the right way up.
 """
 
 from dataclasses import dataclass
@@ -63,20 +63,21 @@ def read_photo(upload: UploadFile) -> Photo:
     except Exception:
         raise not_a_photo
 
-    # 3. Read the extra information before resizing throws it away.
-    gps = read_gps(image)
+    # 3. Pixels. A JPEG can be unpacked directly at 1/2, 1/4 or 1/8 of its size,
+    #    which makes even a 48-megapixel phone photo cheap. draft() asks for
+    #    that (and does nothing for PNG and WebP). This check must come before
+    #    step 4, because step 4 unpacks the picture.
     width, height = image.size
-    if image.getexif().get(ORIENTATION) in SIDEWAYS:
-        width, height = height, width
-
-    # A JPEG can be unpacked directly at 1/2, 1/4 or 1/8 of its size. That
-    # makes even a 48-megapixel phone photo cheap. (Does nothing for PNG/WebP.)
     image.draft("RGB", (MAX_SIDE, MAX_SIDE))
     if image.width * image.height > MAX_PIXELS:
         raise too_many_pixels
 
-    # 4. Shrink, rotate, and make sure we have plain red-green-blue.
+    # 4. Read the extra information, shrink, rotate, and make sure we have
+    #    plain red-green-blue.
     try:
+        gps = read_gps(image)
+        if image.getexif().get(ORIENTATION) in SIDEWAYS:
+            width, height = height, width
         image.thumbnail((MAX_SIDE, MAX_SIDE))  # keeps the shape, never enlarges
         image = ImageOps.exif_transpose(image).convert("RGB")
     except Exception:  # for example: the file was cut off halfway

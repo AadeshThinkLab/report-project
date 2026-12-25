@@ -70,3 +70,8 @@ def test_draw_boxes_changes_only_the_copy():
     assert drawing.shape == photo.shape
     assert drawing.max() > 0
     assert photo.max() == 0
+
+
+def test_letterbox_survives_a_very_thin_photo():
+    square, _, _, _ = detector.letterbox(np.zeros((1, 1600, 3), dtype=np.uint8))
+    assert square.shape == (640, 640, 3)

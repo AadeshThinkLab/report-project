@@ -37,8 +37,8 @@ router = APIRouter(prefix="/api/v1", tags=["reports"])
 # Below this confidence a person should check the AI's answer.
 SURE_ENOUGH = 0.5
 
-# A lock is like the key to a single toilet: whoever has it goes in, the
-# others wait. Opening a photo and running the AI both need a lot of memory.
+# A lock is like the only key to a room: whoever has it goes in, the others
+# wait. Opening a photo and running the AI both need a lot of memory.
 # Several at once could need more than Render's free 512 MB.
 one_at_a_time = threading.Lock()
 
