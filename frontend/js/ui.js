@@ -205,9 +205,9 @@ export function buildDetails(report) {
     text: formatPlace(report.latitude, report.longitude),
   });
   const flags = [
-    report.near_sensitive && "near a school or hospital",
-    report.main_road && "on a main road",
-    report.hazard_reported && "accident or injury reported",
+    report.near_sensitive && "Near a school or hospital",
+    report.main_road && "On a main road",
+    report.hazard_reported && "Accident or injury reported",
   ].filter(Boolean); // keep only the ones that are true
 
   const list = make("dl", { class: "details" });
@@ -219,7 +219,7 @@ export function buildDetails(report) {
   addRow("Category", CATEGORY_NAMES[report.category]);
   addRow("Found by", report.confidence > 0
     ? `AI, ${Math.round(report.confidence * 100)}% sure`
-    : "chosen by the citizen");
+    : "Chosen by the citizen");
   if (report.needs_verification) {
     addRow("Check", "An official should check the category");
   }
@@ -227,7 +227,7 @@ export function buildDetails(report) {
   addRow("Reported", formatDate(report.created_at));
   addRow("Last change", formatDate(report.updated_at));
   if (flags.length > 0) {
-    addRow("Situation", flags.join(", "));
+    addRow("Situation", flags.join("\n")); // one per line
   }
   addRow("Description", report.description || "No description");
   return list;
