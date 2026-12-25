@@ -59,7 +59,8 @@ async function request(path, options = {}) {
       throw new ApiError(
         `The server did not answer within ${TIMEOUT_SECONDS} seconds. Please try again.`, 0);
     }
-    if (error instanceof SyntaxError) {
+    // Not JSON. (We compare the name, because Safari uses another class here.)
+    if (error.name === "SyntaxError") {
       throw new ApiError("The server sent an answer we could not read.", 0);
     }
     // fetch() throws a TypeError if it can't reach the server at all.
