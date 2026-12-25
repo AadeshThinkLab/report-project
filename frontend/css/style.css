@@ -989,7 +989,17 @@ legend {
   }
 }
 
-/* Duplicates: three numbers in a row */
+/* Duplicates: smaller photos, so that photos, numbers and buttons fit on
+   one screen */
+.pair .photo img {
+  max-height: 260px;
+}
+
+.pair .photo {
+  margin-bottom: var(--space-1);
+}
+
+/* Three numbers in a row */
 .facts {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
