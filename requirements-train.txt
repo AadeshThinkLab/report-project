@@ -1,0 +1,15 @@
+# What TRAINING needs (Kaggle, or a laptop for export.py and compare.py).
+# The server does NOT need this file. Do not install it on Render.
+#
+# Keep this exact Ultralytics version. Other versions name the export options
+# differently, and the model could then come out in the wrong shape.
+ultralytics==8.4.255
+
+# Used by merge.py and draw_labels.py
+pyyaml==6.0.5
+
+# Used by export.py and compare.py
+onnx==1.24.0
+onnxslim==0.1.101
+onnxruntime==1.32.0
+python-dotenv==1.2.4

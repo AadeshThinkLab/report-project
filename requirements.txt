@@ -1,4 +1,25 @@
-fastapi
-uvicorn[standard]
-httpx
-pytest
+# What the SERVER needs. No PyTorch here: it is far too big for Render's
+# 512 MB. Training needs requirements-train.txt instead.
+#
+# The versions are fixed (==) so that every laptop and Render run the same
+# thing. They were tested together on Python 3.14.
+
+# Web server
+fastapi==0.168.4
+uvicorn[standard]==0.58.0
+python-multipart==0.0.37      # lets FastAPI read uploaded files and forms
+
+# Database
+sqlmodel==0.0.51
+psycopg[binary]==3.3.11       # talks to Postgres (Neon)
+
+# Photos and AI
+pillow==13.0.0
+opencv-python-headless==5.1.0.95
+numpy==2.5.5
+onnxruntime==1.32.0           # runs the model without PyTorch
+imagehash==5.0.3              # photo fingerprints, to find duplicates
+
+# Tests and scripts
+httpx==0.29.0
+pytest==9.2.0

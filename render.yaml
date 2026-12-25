@@ -1,0 +1,23 @@
+# Tells Render how to run the app ("Blueprint"). See "Deploy" in the README.
+services:
+  - type: web
+    name: civiclens
+    runtime: python
+    plan: free
+    region: singapore # the closest one to India
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn backend.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.14.8" # the version we tested with
+      # Two Linux memory settings: give unused memory back to the system at once.
+      - key: MALLOC_ARENA_MAX
+        value: "2"
+      - key: MALLOC_TRIM_THRESHOLD_
+        value: "100000"
+      # sync: false = Render asks you for the value. Never write secrets here.
+      - key: DATABASE_URL
+        sync: false
+      - key: ADMIN_TOKEN
+        sync: false
