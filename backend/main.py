@@ -1,23 +1,55 @@
-"""CivicLens API - Day 1 starter.
+"""CivicLens API: the starting point of the server.
 
 Run from the repo root with:  uvicorn backend.main:app --reload
+
+This file only puts the pieces together. The work happens in:
+    routes_reports.py   detect, create, list and show reports (public)
+    routes_admin.py     status changes and duplicate decisions (admin only)
+    routes_stats.py     numbers for the analytics page (public)
 """
 
-from pathlib import Path
+import logging
+import os
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
+from backend import config
+from backend.db import create_tables
+from backend.errors import add_error_handlers
+
 # One place to change the version number. /health reports it.
-API_VERSION = "0.1.0"
+API_VERSION = "0.2.0"
+
+# Logging instead of print(): every line gets a time, a level (INFO, WARNING,
+# ERROR) and the name of the file it came from.
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s %(levelname)s %(name)s: %(message)s",
+)
+logger = logging.getLogger("civiclens")
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """Code before `yield` runs once, when the server starts."""
+    create_tables()
+
+    if not config.ADMIN_TOKEN:
+        logger.warning("ADMIN_TOKEN is not set: all admin routes will answer 401.")
+    if not config.MODEL_PATH.exists():
+        logger.warning("No model at %s: the AI will find nothing.", config.MODEL_PATH)
+    # Render sets the variable RENDER by itself. Its disk is wiped on restart.
+    if os.getenv("RENDER") and config.DATABASE_URL.startswith("sqlite"):
+        logger.warning("SQLite on Render: ALL REPORTS ARE LOST on restart. Set DATABASE_URL.")
+
+    yield
+
 
 # Create the app object. Uvicorn looks for this variable named "app".
-app = FastAPI(title="CivicLens API", version=API_VERSION)
-
-# Find the frontend folder relative to THIS file, so it works no matter
-# which folder you start the server from.
-# __file__ = backend/main.py -> parent = backend/ -> parent = repo root
-FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
+app = FastAPI(title="CivicLens API", version=API_VERSION, lifespan=lifespan)
+add_error_handlers(app)
 
 
 @app.get("/health")
@@ -26,9 +58,7 @@ def health():
     return {"status": "ok", "service": "civiclens-api", "version": API_VERSION}
 
 
-# Future API routes go ABOVE this line, under /api/v1/...
-
 # This MUST be the last line. A mount at "/" matches EVERY path, and FastAPI
 # checks routes in the order they were added. If it came first, it would
 # swallow /health and /api/v1/... and answer 404 "Not Found" for them.
-app.mount("/", StaticFiles(directory=FRONTEND_DIR, html=True), name="frontend")
+app.mount("/", StaticFiles(directory=config.REPO_ROOT / "frontend", html=True), name="frontend")
