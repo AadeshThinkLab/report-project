@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<!-- about.html: what CivicLens is, how it works and who made it.
+     This page has no code of its own. It only loads ui.js for the header and
+     the footer. -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>About | CivicLens</title>
+  <link rel="icon" href="img/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/ui.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header id="site-header" class="site-header"></header>
+
+  <main id="main">
+    <div class="container container-narrow">
+      <h1>About CivicLens</h1>
+
+      <section class="panel">
+        <h2>The problem</h2>
+        <p>Potholes, cracks and piles of garbage make streets dangerous and unpleasant.
+           Many people see them, but it is often not clear where to report them, and
+           nobody hears what happened next.</p>
+        <p>For the city it is hard too: the same problem can be reported many times,
+           and a long list does not show what is most urgent.</p>
+      </section>
+
+      <section class="panel">
+        <h2>How it works</h2>
+        <ol class="steps">
+          <li><strong>You send a photo</strong> An AI model looks for potholes, cracks and garbage in it.</li>
+          <li><strong>We score it</strong> Clear rules give 0 to 100 points and show the reason for each one.</li>
+          <li><strong>The city acts</strong> Officials see the worst problems, and you can follow yours.</li>
+        </ol>
+        <p>The score is not made by the AI. It comes from fixed rules, for example more
+           points near a school. If two reports look like the same problem, a person
+           decides. Nothing is joined or deleted by itself.</p>
+      </section>
+
+      <!-- TODO (students): copy the numbers from docs/evaluation.md after your
+           own test run. Leave a cell at "not measured" if you have no number.
+           Never write a number here that you did not measure. -->
+      <section class="panel">
+        <h2>How well does the AI work?</h2>
+        <p class="notice">We have not measured this yet. The table stays empty until we have
+           tested the model ourselves.</p>
+        <table class="table">
+          <caption>Results on test photos that the model has never seen</caption>
+          <thead>
+            <tr>
+              <th scope="col">Problem</th>
+              <th scope="col" class="number">Precision</th>
+              <th scope="col" class="number">Recall</th>
+              <th scope="col" class="number">mAP50</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Pothole</th><td class="number">–</td><td class="number">–</td><td class="number">–</td></tr>
+            <tr><th scope="row">Crack</th><td class="number">–</td><td class="number">–</td><td class="number">–</td></tr>
+            <tr><th scope="row">Garbage</th><td class="number">–</td><td class="number">–</td><td class="number">–</td></tr>
+            <tr><th scope="row">All</th><td class="number">–</td><td class="number">–</td><td class="number">–</td></tr>
+          </tbody>
+        </table>
+        <dl class="details">
+          <div><dt>Precision</dt><dd>Of the problems the AI reports, how many are real?</dd></div>
+          <div><dt>Recall</dt><dd>Of the real problems, how many does the AI find?</dd></div>
+          <div><dt>mAP50</dt><dd>One number for both. A box counts if it overlaps the real one by at least half.</dd></div>
+        </dl>
+      </section>
+
+      <!-- TODO (students): write your names here. -->
+      <section class="panel">
+        <h2>The team</h2>
+        <dl class="details">
+          <div><dt>Frontend</dt><dd>[Name]</dd></div>
+          <div><dt>Backend and AI</dt><dd>[Name]</dd></div>
+        </dl>
+      </section>
+
+      <section class="panel">
+        <h2>Maps and tools we use</h2>
+        <p>Map data by <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>.
+           Maps drawn with <a href="https://leafletjs.com/">Leaflet</a>, charts with
+           <a href="https://www.chartjs.org/">Chart.js</a>.</p>
+      </section>
+    </div>
+  </main>
+
+  <footer id="site-footer" class="site-footer"></footer>
+  <noscript><p class="notice">CivicLens needs JavaScript. Please switch it on in your browser.</p></noscript>
+</body>
+</html>

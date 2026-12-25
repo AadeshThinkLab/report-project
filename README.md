@@ -84,6 +84,22 @@ Render in the *Environment* tab. **Never commit `.env`.**
 | `MAX_UPLOAD_MB` | `10` | Bigger photos get error 413. |
 | `CONF_THRESHOLD` | `0.25` | Boxes the AI is less sure about are dropped. |
 
+## The pages
+
+| Page | Who | What it does |
+|---|---|---|
+| `/` | citizens | Send a photo and the place, get a score and a tracking ID |
+| `/track.html` | citizens | Follow one report |
+| `/map.html` | everyone | All reports on a map, with filters |
+| `/about.html` | everyone | What CivicLens is. **To do:** your names and your own test results |
+| `/admin.html` | officials | List of reports, change the status (password: `ADMIN_TOKEN`) |
+| `/duplicates.html` | officials | Decide if two reports are the same problem |
+| `/analytics.html` | everyone | Numbers, charts and hotspots |
+
+If you changed a file and see no difference, reload with Cmd+Shift+R (Mac) or
+Ctrl+F5 (Windows). To test everything by hand, follow
+[docs/manual_test.md](docs/manual_test.md).
+
 ## The API
 
 | Method and path | What it does |
@@ -186,6 +202,11 @@ visitors and needs about a minute to wake up. Open the site a few minutes early.
 - Photos live in the database. That is simple and safe on Render, but it fills
   the free Neon storage after some hundreds of reports.
 - Faces and number plates in photos are not blurred.
+- The page gives up after 30 seconds. A big photo on a very slow connection can
+  need longer (`TIMEOUT_SECONDS` in `frontend/js/api.js`).
+- The map and the charts come from the internet. Without it you can still type the
+  place as numbers, and the analytics page shows tables.
+- There is no address search on the map.
 - The detector handles one photo at a time. Several uploads at once must wait.
 - There are no database migrations. If a table changes, old databases must be
   changed by hand or made again.
@@ -193,6 +214,8 @@ visitors and needs about a minute to wake up. Open the site a few minutes early.
 
 ## More to read
 
-- [How the backend works](docs/walkthroughs/backend.md)
-- [30 judge questions with answers](docs/questions-backend.md)
-- [10 debugging exercises](docs/debug-drills-backend.md)
+| | Frontend | Backend and AI |
+|---|---|---|
+| How it works | [frontend.md](docs/walkthroughs/frontend.md) | [backend.md](docs/walkthroughs/backend.md) |
+| 30 judge questions | [questions-frontend.md](docs/questions-frontend.md) | [questions-backend.md](docs/questions-backend.md) |
+| 10 debugging drills | [debug-drills-frontend.md](docs/debug-drills-frontend.md) | [debug-drills-backend.md](docs/debug-drills-backend.md) |

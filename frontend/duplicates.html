@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<!-- duplicates.html: officials decide if two reports are the same problem.
+     The code for this page is in js/duplicates.js. -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Duplicates | CivicLens</title>
+  <link rel="icon" href="img/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/duplicates.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header id="site-header" class="site-header"></header>
+
+  <main id="main">
+    <div class="container">
+      <h1>Possible duplicates</h1>
+
+      <!-- ui.js shows either the login box or the content, never both. -->
+      <section id="login-box" class="panel login" aria-labelledby="login-title" hidden>
+        <h2 id="login-title">Log in as an official</h2>
+        <form id="login-form" novalidate>
+          <div class="field">
+            <label for="token">Admin password</label>
+            <input type="password" id="token" autocomplete="current-password" aria-describedby="token-error">
+            <p id="token-error" class="field-error"></p>
+          </div>
+          <button type="submit" class="btn">Log in</button>
+        </form>
+      </section>
+
+      <div id="admin-content" hidden>
+        <div class="row row-between">
+          <p>The two reports in a pair have the same category and are at most 50 metres
+             apart. Are they the same problem? If you confirm, the older report gets
+             3 more severity points (at most 9). No report is ever deleted.</p>
+          <button type="button" id="logout-btn" class="btn btn-secondary">Log out</button>
+        </div>
+        <p id="pair-status" role="status" tabindex="-1"></p>
+        <!-- duplicates.js adds one card for each pair. -->
+        <div id="pairs"></div>
+      </div>
+    </div>
+  </main>
+
+  <footer id="site-footer" class="site-footer"></footer>
+  <noscript><p class="notice">CivicLens needs JavaScript. Please switch it on in your browser.</p></noscript>
+</body>
+</html>

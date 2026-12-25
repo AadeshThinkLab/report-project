@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<!-- track.html: shows everything about one report.
+     The ID can be typed in, or come from a link: track.html?id=CL-7F3K9Q
+     The code for this page is in js/track.js. -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Track a report | CivicLens</title>
+  <link rel="icon" href="img/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/track.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header id="site-header" class="site-header"></header>
+
+  <main id="main">
+    <div class="container">
+      <h1>Track a report</h1>
+
+      <!-- A form with method="get" opens this same page again and puts the
+           text into the address: track.html?id=... No JavaScript needed, and
+           the address can be saved or shared. -->
+      <form id="track-form" class="panel" method="get" action="track.html" novalidate>
+        <div class="field">
+          <label for="tracking-id">Tracking ID</label>
+          <input type="text" id="tracking-id" name="id" autocomplete="off" autocapitalize="characters"
+                 spellcheck="false" aria-describedby="tracking-id-hint tracking-id-error">
+          <p id="tracking-id-hint" class="hint">It looks like this: CL-7F3K9Q</p>
+          <p id="tracking-id-error" class="field-error"></p>
+        </div>
+        <button type="submit" class="btn">Show report</button>
+      </form>
+
+      <p id="loading" class="empty" role="status"></p>
+
+      <div id="result" hidden>
+        <h2 id="result-title">Report</h2>
+        <div class="two-columns">
+          <div>
+            <section class="panel" aria-label="Photo and details">
+              <div id="photo"></div>
+              <div id="details"></div>
+            </section>
+          </div>
+          <div>
+            <section class="panel">
+              <h2>Severity</h2>
+              <div id="severity"></div>
+            </section>
+            <section class="panel">
+              <h2>What happened so far</h2>
+              <div id="history"></div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer id="site-footer" class="site-footer"></footer>
+  <noscript><p class="notice">CivicLens needs JavaScript. Please switch it on in your browser.</p></noscript>
+</body>
+</html>
