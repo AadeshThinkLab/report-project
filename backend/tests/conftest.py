@@ -28,25 +28,35 @@ from backend.main import app
 
 
 @pytest.fixture
-def session(tmp_path):
-    """A session on a brand-new, empty database file, one for each test.
+def test_engine(tmp_path):
+    """A brand-new, empty database file for each test.
 
     tmp_path is a temporary folder that pytest makes for this test.
     """
-    engine = create_engine(
-        f"sqlite:///{tmp_path / 'test.db'}",
-        connect_args={"check_same_thread": False},
-    )
+    engine = create_engine(f"sqlite:///{tmp_path / 'test.db'}")
     SQLModel.metadata.create_all(engine)
-    with Session(engine, expire_on_commit=False) as session:
-        yield session
+    yield engine
     engine.dispose()
 
 
 @pytest.fixture
-def client(session):
+def session(test_engine):
+    """For tests that want to look into the database, or change it, directly."""
+    with Session(test_engine) as session:
+        yield session
+
+
+@pytest.fixture
+def client(test_engine):
     """A pretend browser that talks to the app and uses the test database."""
-    app.dependency_overrides[get_session] = lambda: session
+
+    def get_test_session():
+        # A new session for every request, like in the real app. This way the
+        # tests notice if a route forgets session.commit().
+        with Session(test_engine, expire_on_commit=False) as session:
+            yield session
+
+    app.dependency_overrides[get_session] = get_test_session
     yield TestClient(app)
     app.dependency_overrides.clear()
 
