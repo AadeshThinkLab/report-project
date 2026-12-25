@@ -300,6 +300,10 @@ img {
   }
 }
 
+.panel > :last-child {
+  margin-bottom: 0;
+}
+
 /* Things in a row. They wrap to the next line if there is no room. */
 .row {
   display: flex;

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<!-- analytics.html: numbers and charts about all reports.
+     The code for this page is in js/analytics.js. -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Analytics | CivicLens</title>
+  <link rel="icon" href="img/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+  <!-- Chart.js draws the charts. Fixed version and fingerprint: see index.html. -->
+  <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.min.js"
+          integrity="sha384-15+MaZPOQzB6LgzespevqKOM2SRE6r5627BhWsFOtm0OQQS0adbw35Gsmt3mxPVE" crossorigin="anonymous"></script>
+  <script type="module" src="js/analytics.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header id="site-header" class="site-header"></header>
+
+  <main id="main">
+    <div class="container">
+      <h1>Analytics</h1>
+      <p id="stats-status" role="status">Loading the numbers…</p>
+
+      <div id="stats" hidden>
+        <dl class="kpis">
+          <div><dt>Total</dt><dd id="kpi-total" class="kpi-number"></dd><dd class="hint">all reports so far</dd></div>
+          <div><dt>Pending</dt><dd id="kpi-pending" class="kpi-number"></dd><dd class="hint">submitted, verified or in progress</dd></div>
+          <div><dt>Resolved</dt><dd id="kpi-resolved" class="kpi-number"></dd><dd class="hint">the problem is fixed</dd></div>
+          <div><dt>High and critical</dt><dd id="kpi-urgent" class="kpi-number"></dd><dd class="hint">severity of 50 or more</dd></div>
+        </dl>
+
+        <!-- A chart is a picture, so screen readers can't read it. That's why
+             each one also has a table with the same numbers. -->
+        <div class="two-columns">
+          <section class="panel">
+            <h2>Reports by category</h2>
+            <div class="chart-box"><canvas id="category-chart" role="img" aria-label="Bar chart: reports by category. The table below has the numbers."></canvas></div>
+            <details><summary>Show the numbers</summary><table id="category-table" class="table"></table></details>
+          </section>
+          <section class="panel">
+            <h2>Reports by priority</h2>
+            <div class="chart-box"><canvas id="priority-chart" role="img" aria-label="Ring chart: reports by priority. The table below has the numbers."></canvas></div>
+            <details><summary>Show the numbers</summary><table id="priority-table" class="table"></table></details>
+          </section>
+        </div>
+        <section class="panel">
+          <h2>New reports per day, last 30 days</h2>
+          <div class="chart-box"><canvas id="day-chart" role="img" aria-label="Line chart: new reports per day. The table below has the numbers."></canvas></div>
+          <details><summary>Show the numbers</summary><table id="day-table" class="table"></table></details>
+        </section>
+
+        <section class="panel">
+          <h2>Top 10 hotspots</h2>
+          <p class="muted">Places with the most reports. Each place is a square of about 100 metres.</p>
+          <table class="table">
+            <thead>
+              <tr>
+                <th scope="col">Place</th>
+                <th scope="col" class="number">Reports</th>
+                <th scope="col" class="number">Average severity</th>
+              </tr>
+            </thead>
+            <tbody id="hotspot-rows"></tbody>
+          </table>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer id="site-footer" class="site-footer"></footer>
+  <noscript><p class="notice">CivicLens needs JavaScript. Please switch it on in your browser.</p></noscript>
+</body>
+</html>
