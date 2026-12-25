@@ -1,222 +1,1063 @@
 /* style.css: the one stylesheet for every CivicLens page.
-   Read it top to bottom:
-     1. Design tokens (:root variables)
-     2. Base styles for the whole page
-     3. Layout pieces (container, header, footer)
-     4. Components (card, button, status message)
-     5. Small screens (media query)                                       */
+     1. Variables        colours, spacing, sizes
+     2. Base             text, links, focus ring
+     3. Page frame       header, menu, footer, container
+     4. Building blocks  panels, buttons, badges, tables, messages
+     5. Forms
+     6. Showing a report severity card, details, photo, timeline
+     7. Single pages     report, map, admin, duplicates, analytics
+     8. Less motion
+
+   "Mobile first": the normal rules are for phones. The rules inside
+   @media (min-width: ...) add to them on wider screens.                    */
 
 
-/* ---------- 1. Design tokens ----------
-   Colours, spacing and sizes are stored ONCE here as variables.
-   Use them with var(--name). Change a value here and every page updates. */
+/* ---------- 1. Variables ----------
+   Change a value here and every page changes. Use it with var(--name). */
 :root {
-  /* Colours (each text colour passes the 4.5:1 contrast check on white) */
-  --color-primary: #0f172a;        /* dark navy: logo, headings */
-  --color-accent: #0369a1;         /* blue: buttons and links */
-  --color-accent-dark: #075985;    /* darker blue: button hover */
-  --color-on-accent: #ffffff;      /* text on top of the blue button */
-  --color-text: #020617;           /* normal text */
-  --color-muted: #475569;          /* grey helper text */
-  --color-background: #f8fafc;     /* page background */
-  --color-card: #ffffff;           /* card background */
-  --color-border: #e2e8f0;         /* thin lines around cards */
-  --color-ok: #15803d;             /* green: success */
-  --color-error: #dc2626;          /* red: something went wrong */
-  --color-pending: #b45309;        /* amber: waiting for an answer */
+  --color-primary: #1f4e79;
+  --color-primary-dark: #163a5b;
+  --color-primary-soft: #e6eef6;
+  --color-success: #1b7f3b;
+  --color-error: #b42318;
+  --color-background: #f5f7fa;
+  --color-surface: #ffffff;
+  --color-text: #17212b;
+  --color-muted: #52606d;
+  --color-border: #d3dce6;
+  --color-field: #7b8794;       /* borders of inputs: dark enough to see */
 
-  /* Spacing: a small scale, so gaps look consistent everywhere */
-  --space-1: 0.5rem;   /*  8px */
-  --space-2: 1rem;     /* 16px */
-  --space-3: 1.5rem;   /* 24px */
-  --space-4: 2rem;     /* 32px */
+  /* Priority */
+  --color-low: #1b7f3b;
+  --color-medium: #b54708;
+  --color-high: #c4320a;
+  --color-critical: #b42318;
 
-  /* Shapes and sizes */
+  /* Category */
+  --color-pothole: #c4320a;
+  --color-crack: #6941c6;
+  --color-garbage: #027a48;
+
+  --space-1: 0.5rem;            /*  8px */
+  --space-2: 1rem;              /* 16px */
+  --space-3: 1.5rem;            /* 24px */
+  --space-4: 2.5rem;            /* 40px */
+
   --radius: 8px;
-  --max-width: 960px;  /* content never gets wider than this */
-
-  /* The computer's own font: fast, and nothing to download */
-  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
 }
 
 
-/* ---------- 2. Base styles ---------- */
+/* ---------- 2. Base ---------- */
 
-/* Width and height include padding and border. This makes sizes easier to predict. */
+/* Width and height include padding and border. */
 *,
 *::before,
 *::after {
   box-sizing: border-box;
 }
 
+/* Without this, a class with "display: grid" would win against hidden. */
+[hidden] {
+  display: none !important;
+}
+
 body {
   margin: 0;
-  font-family: var(--font-body);
-  font-size: 1rem;     /* 16px */
+  font-family: var(--font);
   line-height: 1.5;
   color: var(--color-text);
   background: var(--color-background);
 
-  /* Flexbox column: header on top, main grows, footer stays at the bottom */
+  /* A column: main takes the free space, so the footer stays at the bottom. */
   display: flex;
   flex-direction: column;
   min-height: 100vh;
 }
 
 main {
-  flex: 1;  /* take all the spare height, pushing the footer down */
+  flex: 1;
+  padding: var(--space-3) 0 var(--space-4);
 }
 
 h1,
-h2 {
-  color: var(--color-primary);
+h2,
+h3 {
+  margin: 0 0 var(--space-1);
   line-height: 1.2;
+  color: var(--color-primary-dark);
+  text-wrap: balance;           /* no single word alone on the last line */
 }
 
+h1 { font-size: 1.75rem; margin-bottom: var(--space-2); }
+h2 { font-size: 1.25rem; }
+h3 { font-size: 1rem; }
 
-/* ---------- 3. Layout ---------- */
-
-/* Centres content and keeps it from getting too wide on big screens. */
-.container {
-  max-width: var(--max-width);
-  margin: 0 auto;
-  padding: 0 var(--space-2);
+p {
+  margin: 0 0 var(--space-2);
+  max-width: 65ch;              /* long lines are hard to read */
 }
 
-.site-header {
-  background: var(--color-card);
-  border-bottom: 1px solid var(--color-border);
-}
-
-.site-header .container {
-  display: flex;
-  align-items: center;
-  min-height: 64px;
-}
-
-.logo {
-  font-size: 1.25rem;
-  font-weight: 700;
+a {
   color: var(--color-primary);
-  text-decoration: none;
 }
 
-.intro {
-  padding: var(--space-4) 0 var(--space-2);
-}
-
-.intro h1 {
-  font-size: 2rem;
-  margin: 0 0 var(--space-1);
-}
-
-.intro p {
-  max-width: 60ch;  /* about 60 characters per line is easy to read */
-  margin: 0;
-}
-
-.site-footer {
-  margin-top: var(--space-4);
-  padding: var(--space-2) 0;
-  border-top: 1px solid var(--color-border);
-  color: var(--color-muted);
-  font-size: 0.875rem;
-}
-
-
-/* ---------- 4. Components ---------- */
-
-.card {
-  background: var(--color-card);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  padding: var(--space-3);
-}
-
-.card h2 {
-  margin: 0 0 var(--space-1);
-  font-size: 1.25rem;
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
 }
 
 .muted {
   color: var(--color-muted);
 }
 
-/* Flexbox row: the button and the message sit side by side. */
-.card-row {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;   /* if there is no room, the message drops to a new line */
-  gap: var(--space-2);
-}
-
-.btn {
-  min-height: 44px;  /* big enough to tap with a finger */
-  padding: 0 var(--space-3);
-  border: none;
-  border-radius: var(--radius);
-  background: var(--color-accent);
-  color: var(--color-on-accent);
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background-color 200ms ease;
-}
-
-.btn:hover {
-  background: var(--color-accent-dark);
-}
-
-/* A clear ring when you reach the button with the Tab key. Never remove it. */
-.btn:focus-visible {
+/* A clear ring when you move with the Tab key. Never remove this. */
+:focus-visible {
   outline: 3px solid var(--color-primary);
   outline-offset: 2px;
 }
 
-/* main.js disables the button while it waits for the server. */
+/* Headings get the focus from JavaScript after a page change. No ring there. */
+[tabindex="-1"]:focus-visible {
+  outline: none;
+}
+
+
+/* ---------- 3. Page frame ---------- */
+
+.container {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 var(--space-2);
+}
+
+.container-narrow {
+  max-width: 800px;
+}
+
+/* First thing you reach with Tab: jump over the menu. */
+.skip-link {
+  position: absolute;
+  left: var(--space-2);
+  top: -100px;
+  z-index: 3000;
+  padding: var(--space-1) var(--space-2);
+  background: var(--color-surface);
+}
+
+.skip-link:focus {
+  top: var(--space-1);
+}
+
+.site-header {
+  min-height: 60px;             /* keeps the place until ui.js fills it */
+  background: var(--color-primary);
+  color: white;
+}
+
+.site-header .container {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.site-header a {
+  color: white;
+  text-decoration: none;
+}
+
+.site-header :focus-visible {
+  outline-color: white;
+  outline-offset: -3px;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 60px;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.menu-btn {
+  min-height: 44px;
+  padding: 0 var(--space-2);
+  border: 1px solid white;
+  border-radius: var(--radius);
+  background: transparent;
+  color: white;
+  font: inherit;
+  cursor: pointer;
+}
+
+/* Phones: the menu is closed until ui.js adds the class "is-open". */
+#site-nav {
+  display: none;
+  width: 100%;
+  padding-bottom: var(--space-2);
+}
+
+#site-nav.is-open {
+  display: block;
+}
+
+#site-nav ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#site-nav ul + ul {             /* the links for officials */
+  margin-top: var(--space-1);
+  padding-top: var(--space-1);
+  border-top: 1px solid rgb(255 255 255 / 0.35);
+}
+
+#site-nav a {
+  display: block;
+  padding: 0.65rem 0.75rem;
+  border-left: 4px solid transparent;
+}
+
+#site-nav a:hover {
+  background: var(--color-primary-dark);
+}
+
+#site-nav a[aria-current="page"] {
+  border-left-color: white;
+  background: var(--color-primary-dark);
+  font-weight: 700;
+}
+
+.site-footer {
+  padding: var(--space-2) 0;
+  border-top: 1px solid var(--color-border);
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
+
+.site-footer p {
+  margin: 0;
+}
+
+@media (min-width: 900px) {
+  h1 { font-size: 2.25rem; }
+
+  .menu-btn {
+    display: none;
+  }
+
+  #site-nav,
+  #site-nav.is-open {
+    display: flex;
+    width: auto;
+    padding: 0;
+  }
+
+  #site-nav ul {
+    display: flex;
+  }
+
+  #site-nav ul + ul {
+    margin: 0 0 0 var(--space-1);
+    padding: 0 0 0 var(--space-1);
+    border-top: none;
+    border-left: 1px solid rgb(255 255 255 / 0.35);
+  }
+
+  #site-nav a {
+    display: flex;
+    align-items: center;
+    min-height: 60px;
+    border-left: none;
+    border-bottom: 4px solid transparent;
+    border-top: 4px solid transparent;   /* keeps the text in the middle */
+  }
+
+  #site-nav a[aria-current="page"] {
+    border-bottom-color: white;
+  }
+}
+
+
+/* ---------- 4. Building blocks ---------- */
+
+.panel {
+  margin-bottom: var(--space-3);
+  padding: var(--space-2);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+@media (min-width: 700px) {
+  .panel {
+    padding: var(--space-3);
+  }
+}
+
+/* Things in a row. They wrap to the next line if there is no room. */
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.row-between {
+  justify-content: space-between;
+}
+
+/* Side by side on wide screens, below each other on phones. */
+.two-columns {
+  display: grid;
+  gap: var(--space-3);
+}
+
+/* Lets a column get narrower than its content, so nothing sticks out. */
+.two-columns > * {
+  min-width: 0;
+}
+
+@media (min-width: 700px) {
+  .two-columns {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-height: 44px;             /* big enough for a finger */
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius);
+  background: var(--color-primary);
+  color: white;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.btn:hover {
+  background: var(--color-primary-dark);
+}
+
+.btn-secondary {
+  background: var(--color-surface);
+  color: var(--color-primary);
+}
+
+.btn-secondary:hover {
+  background: var(--color-primary-soft);
+}
+
 .btn:disabled {
-  opacity: 0.6;
+  opacity: 0.65;
   cursor: wait;
 }
 
-/* The message next to the button. main.js sets data-state on it,
-   and these rules pick the colour that matches the state. */
-.status {
-  margin: 0;
+/* A turning circle: a round border with one side missing. */
+.spinner {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: turn 800ms linear infinite;
+}
+
+@keyframes turn {
+  to { transform: rotate(360deg); }
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.1rem 0.6rem;
+  border: 1px solid transparent;
+  border-radius: 99px;
+  color: white;
+  font-size: 0.875rem;
   font-weight: 600;
+  white-space: nowrap;
+}
+
+.badge-low { background: var(--color-low); }
+.badge-medium { background: var(--color-medium); }
+.badge-high { background: var(--color-high); }
+.badge-critical { background: var(--color-critical); }
+
+.badge-status {
+  border-color: var(--color-field);
+  color: var(--color-text);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table caption {
+  padding-bottom: var(--space-1);
+  font-weight: 600;
+  text-align: left;
+}
+
+.table th,
+.table td {
+  padding: var(--space-1);
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.table thead th {
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
+
+.table tbody th {
+  font-weight: 600;
+}
+
+/* Numbers line up on the right, and all digits have the same width. */
+.table .number {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* "No reports yet" */
+.empty {
+  max-width: none;
+  margin: 0;
+  padding: var(--space-3);
+  color: var(--color-muted);
+  text-align: center;
+}
+
+/* An important hint inside a page */
+.notice {
+  max-width: none;
+  margin: 0 0 var(--space-2);
+  padding: var(--space-2);
+  border: 1px solid var(--color-medium);
+  border-radius: var(--radius);
+  background: #fffaf0;
+}
+
+.notice :last-child {
+  margin-bottom: 0;
+}
+
+#server-banner p {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  max-width: none;
+  margin: 0;
+  padding: var(--space-1) var(--space-2);
+  background: var(--color-primary-soft);
+  color: var(--color-primary-dark);
+  font-weight: 600;
+}
+
+#toasts {
+  position: fixed;
+  right: var(--space-2);
+  bottom: var(--space-2);
+  left: var(--space-2);
+  z-index: 2000;                /* above the map, which uses up to 1000 */
+  pointer-events: none;         /* the empty box must not block clicks */
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  max-width: 420px;
+  margin-left: auto;
+  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-2);
+  border-radius: var(--radius);
+  color: white;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.25);
+  pointer-events: auto;
+}
+
+.toast p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.toast-success { background: var(--color-success); }
+.toast-error { background: var(--color-error); }
+
+.toast-close {
+  min-height: 44px;
+  padding: 0 var(--space-1);
+  border: none;
+  background: transparent;
+  color: white;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.toast-close:focus-visible {
+  outline-color: white;
+  outline-offset: -3px;
+}
+
+
+/* ---------- 5. Forms ---------- */
+
+.field {
+  margin-bottom: var(--space-2);
+}
+
+label {
+  font-weight: 600;
+}
+
+.field label {
+  display: block;
+  margin-bottom: 0.25rem;
+}
+
+input[type="text"],
+input[type="number"],
+input[type="password"],
+input[type="file"],
+select,
+textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: var(--space-1);
+  border: 1px solid var(--color-field);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;                /* 16px: smaller text makes iPhones zoom in */
+}
+
+[aria-invalid="true"] {
+  border-color: var(--color-error);
+  outline: 1px solid var(--color-error);
+}
+
+.hint {
+  margin: 0.25rem 0;
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
+
+.field-error {
+  margin: 0.25rem 0 0;
+  color: var(--color-error);
+  font-weight: 600;
+}
+
+.field-error:empty {
+  display: none;
+}
+
+fieldset {
+  min-width: 0;                 /* browsers make fieldsets too wide */
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+legend {
+  padding: 0;
+  font-weight: 600;
+}
+
+/* A checkbox and its text. The whole line can be clicked. */
+.check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 44px;
+  font-weight: 400;
+  cursor: pointer;
+}
+
+.check input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  accent-color: var(--color-primary);
+}
+
+
+/* ---------- 6. Showing a report ---------- */
+
+.severity-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.severity-score {
+  margin: 0;
   color: var(--color-muted);
 }
 
-.status[data-state="pending"] {
-  color: var(--color-pending);
+.severity-score strong {
+  color: var(--color-text);
+  font-size: 3.5rem;
+  line-height: 1;
 }
 
-.status[data-state="ok"] {
-  color: var(--color-ok);
+.severity-top .badge {
+  padding: 0.25rem 1rem;
+  font-size: 1.125rem;
 }
 
-.status[data-state="error"] {
-  color: var(--color-error);
+.severity-bar {
+  height: 14px;
+  margin-top: var(--space-1);
+  border-radius: 99px;
+  overflow: hidden;
+  /* White lines at 30, 50 and 70: the borders between the priorities */
+  background:
+    linear-gradient(to right,
+      transparent 29.5%, white 29.5% 30%, transparent 30% 49.5%,
+      white 49.5% 50%, transparent 50% 69.5%, white 69.5% 70%, transparent 70%),
+    var(--color-border);
+}
+
+.severity-fill {
+  height: 100%;
+  border-radius: 99px;
+  animation: grow 900ms ease-out;
+}
+
+/* The bar starts at 0 and grows to the width that ui.js has set. */
+@keyframes grow {
+  from { width: 0; }
+}
+
+.fill-low { background: var(--color-low); }
+.fill-medium { background: var(--color-medium); }
+.fill-high { background: var(--color-high); }
+.fill-critical { background: var(--color-critical); }
+
+/* The words under the bar: Low takes 30 parts, Medium 20, High 20, Critical 30. */
+.severity-scale {
+  display: grid;
+  grid-template-columns: 30fr 20fr 20fr 30fr;
+  margin: 0.25rem 0 var(--space-2);
+  color: var(--color-muted);
+  font-size: 0.75rem;
+}
+
+.details {
+  margin: 0;
+}
+
+.details > div {
+  display: grid;
+  grid-template-columns: 6.5rem 1fr;
+  gap: var(--space-1);
+  padding: var(--space-1) 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.details dt {
+  color: var(--color-muted);
+}
+
+.details dd {
+  margin: 0;
+  overflow-wrap: anywhere;      /* a very long word can't break the page */
+  white-space: pre-line;        /* keep the line breaks people typed */
+}
+
+.photo {
+  margin: 0 0 var(--space-2);
+}
+
+.photo img {
+  width: 100%;
+  max-height: 420px;
+  object-fit: contain;          /* show the whole photo, never stretch it */
+  border-radius: var(--radius);
+  background: var(--color-primary-soft);
+}
+
+.photo figcaption {
+  margin-top: 0.25rem;
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
+
+/* A line on the left with a dot for each step */
+.timeline {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.timeline li {
+  position: relative;
+  padding: 0 0 var(--space-2) var(--space-3);
+  border-left: 2px solid var(--color-border);
+  margin-left: 7px;
+}
+
+.timeline li:last-child {
+  border-left-color: transparent;
+  padding-bottom: 0;
+}
+
+.timeline li::before {
+  content: "";
+  position: absolute;
+  left: -8px;
+  top: 5px;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--color-primary);
+  border-radius: 50%;
+  background: var(--color-surface);
+}
+
+/* The newest step has a filled dot. */
+.timeline li:last-child::before {
+  background: var(--color-primary);
+}
+
+.timeline .muted {
+  display: block;
+  font-size: 0.875rem;
+}
+
+.timeline p {
+  margin: 0.25rem 0 0;
+  overflow-wrap: anywhere;
 }
 
 
-/* ---------- 5. Small screens ----------
-   These rules only apply when the screen is 600px wide or less (phones). */
-@media (max-width: 600px) {
-  .intro h1 {
-    font-size: 1.5rem;
+/* ---------- 7. Single pages ---------- */
+
+/* Report and About: three numbered steps */
+.steps {
+  display: grid;
+  gap: var(--space-2);
+  margin: var(--space-2) 0 var(--space-3);
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.steps li {
+  position: relative;
+  min-height: 2.25rem;
+  padding-left: 3rem;
+  counter-increment: step;
+}
+
+.steps li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  background: var(--color-primary);
+  color: white;
+  font-weight: 700;
+  line-height: 2.25rem;
+  text-align: center;
+}
+
+.steps strong {
+  display: block;
+}
+
+@media (min-width: 700px) {
+  .steps {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* The result of the AI, below the button */
+#analysis > * {
+  margin-top: var(--space-2);
+}
+
+/* Latitude and longitude: next to each other, on phones too */
+.place-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+}
+
+/* The tracking ID after sending a report */
+.tracking-id {
+  margin: 0 0 var(--space-1);
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+/* Maps */
+.map {
+  height: 340px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-primary-soft);
+  isolation: isolate;           /* keeps Leaflet's layers below the toasts */
+}
+
+.map-large {
+  height: 65vh;
+  min-height: 360px;
+}
+
+.leaflet-container {
+  font: inherit;
+}
+
+.leaflet-popup-content p {
+  margin: 0 0 0.25rem;
+}
+
+/* A round marker with the first letter of the category */
+.pin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 2px solid white;
+  border-radius: 50%;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.5);
+  color: white;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.pin-pothole { background: var(--color-pothole); }
+.pin-crack { background: var(--color-crack); }
+.pin-garbage { background: var(--color-garbage); }
+
+/* Several reports close together */
+.pin-group {
+  width: 40px;
+  height: 40px;
+  background: var(--color-primary-dark);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.map-filters summary {
+  min-height: 44px;
+  line-height: 44px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.map-filters form {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.map-filters .check {
+  min-height: 36px;
+}
+
+@media (min-width: 900px) {
+  .map-layout {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    align-items: start;
+    gap: var(--space-3);
+  }
+}
+
+/* Admin */
+.login {
+  max-width: 420px;
+  margin: 0 auto;
+}
+
+.filter-bar {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: end;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+@media (min-width: 700px) {
+  .filter-bar {
+    grid-template-columns: repeat(3, 1fr) auto;
+  }
+}
+
+.report-table tbody tr {
+  cursor: pointer;
+}
+
+.report-table tbody tr:hover,
+.report-table tbody tr.is-open {
+  background: var(--color-primary-soft);
+}
+
+.report-table .muted {
+  display: block;
+  font-size: 0.875rem;
+}
+
+/* A button that looks like a link */
+.link-btn {
+  min-height: 28px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--color-primary);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* Phones: the date is in the side panel, so the table leaves it out. And an
+   open panel takes the place of the list. */
+@media (max-width: 699px) {
+  .report-table .wide-only {
+    display: none;
+  }
+}
+
+@media (max-width: 999px) {
+  .admin-layout.has-panel .report-list {
+    display: none;
+  }
+}
+
+/* Wide screens: list on the left, panel on the right. */
+@media (min-width: 1000px) {
+  .admin-layout.has-panel {
+    display: grid;
+    grid-template-columns: 1fr 440px;
+    align-items: start;
+    gap: var(--space-3);
   }
 
-  /* Stack the button above the message, and make the button full width. */
-  .card-row {
-    flex-direction: column;
-    align-items: stretch;
+  .side-panel {
+    position: sticky;           /* stays on the screen while you scroll */
+    top: var(--space-2);
+    max-height: calc(100vh - 2 * var(--space-2));
+    overflow-y: auto;
   }
 }
 
-/* Some people turn off animations in their system settings. Respect that. */
+/* Duplicates: three numbers in a row */
+.facts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-1);
+  margin: 0 0 var(--space-2);
+  padding: var(--space-2) 0;
+  border-top: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.facts dt {
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
+
+.facts dd {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+/* Analytics */
+.kpis {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-3);
+}
+
+.kpis > div {
+  padding: var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+
+.kpis dt {
+  font-weight: 600;
+}
+
+.kpis dd {
+  margin: 0;
+}
+
+.kpis .kpi-number {
+  font-size: 2.25rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+@media (min-width: 900px) {
+  .kpis {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+/* Chart.js fills this box, so the box needs a height. */
+.chart-box {
+  position: relative;
+  height: 280px;
+  margin-bottom: var(--space-2);
+}
+
+.panel summary {
+  cursor: pointer;
+}
+
+
+/* ---------- 8. Less motion ----------
+   Some people get dizzy from animations and switch them off in the settings
+   of their computer. */
 @media (prefers-reduced-motion: reduce) {
-  * {
-    transition: none !important;
+  .severity-fill {
+    animation: none;
+  }
+
+  .spinner {
+    animation-duration: 3s;
   }
 }
