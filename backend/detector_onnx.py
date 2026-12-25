@@ -50,7 +50,9 @@ def load_model():
 
     options = onnxruntime.SessionOptions()
     options.intra_op_num_threads = 1  # the free server has less than 1 CPU
-    options.enable_cpu_mem_arena = False  # give memory back after each photo
+    # Use less memory, even if it is a few milliseconds slower.
+    options.enable_cpu_mem_arena = False
+    options.enable_mem_pattern = False
     model = onnxruntime.InferenceSession(
         str(config.MODEL_PATH), options, providers=["CPUExecutionProvider"]
     )

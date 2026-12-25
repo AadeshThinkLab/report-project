@@ -12,16 +12,17 @@ everything we store (for example the photo bytes).
 from datetime import datetime, timezone
 
 from sqlalchemy import JSON, Column, LargeBinary
+from sqlalchemy.orm import defer
 from sqlmodel import Field, SQLModel
 
 
 def utc_now() -> datetime:
-    """The current time in UTC.
+    """The current time in UTC (the world's standard time).
 
-    SQLite can't store a time zone, so we drop it. The rule for this project:
-    every date in the database is UTC. schemas.py adds the "Z" when sending.
+    Every date in this project is UTC. The browser changes it to local time
+    when it shows a date.
     """
-    return datetime.now(timezone.utc).replace(tzinfo=None)
+    return datetime.now(timezone.utc)
 
 
 class Report(SQLModel, table=True):
@@ -71,6 +72,16 @@ class Report(SQLModel, table=True):
 
     # True for the fake reports made by scripts/seed.py.
     is_demo: bool = False
+
+
+def without_photos():
+    """Add this to a query to leave the photo columns out:
+
+        select(Report).options(*without_photos())
+
+    A list of 200 reports would otherwise load 400 photos for nothing.
+    """
+    return defer(Report.photo_jpeg), defer(Report.annotated_jpeg)
 
 
 class StatusHistory(SQLModel, table=True):

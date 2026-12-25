@@ -13,10 +13,16 @@ os.environ["DATABASE_URL"] = "sqlite://"  # in memory, never a real file
 os.environ["ADMIN_TOKEN"] = "test-token"
 os.environ["MODEL_PATH"] = "models/no-such-model.onnx"
 
+from copy import deepcopy
+from io import BytesIO
+
+import numpy as np
 import pytest
 from fastapi.testclient import TestClient
+from PIL import Image
 from sqlmodel import Session, SQLModel, create_engine
 
+from backend import routes_reports
 from backend.db import get_session
 from backend.main import app
 
@@ -41,7 +47,48 @@ def session(tmp_path):
 def client(session):
     """A pretend browser that talks to the app and uses the test database."""
     app.dependency_overrides[get_session] = lambda: session
-    # raise_server_exceptions=False: a crash becomes a 500 answer, like in
-    # real life, instead of stopping the test.
-    yield TestClient(app, raise_server_exceptions=False)
+    yield TestClient(app)
     app.dependency_overrides.clear()
+
+
+# ---------- Helpers for tests that need photos and reports ----------
+def make_photo(seed: int = 0) -> bytes:
+    """A small JPEG with big random blocks. The same seed = the same photo."""
+    blocks = np.random.default_rng(seed).integers(0, 255, (8, 8, 3), dtype=np.uint8)
+    file = BytesIO()
+    Image.fromarray(blocks).resize((320, 240), Image.Resampling.NEAREST).save(file, "JPEG")
+    return file.getvalue()
+
+
+@pytest.fixture
+def fake_ai(monkeypatch):
+    """Decide what the "AI" finds, because the tests have no real model.
+
+        fake_ai(("pothole", 0.9, 0.10))   one pothole, 90% sure, 10% of photo
+        fake_ai()                         finds nothing
+    """
+
+    def set_result(*found):
+        detections = [
+            {"category": c, "confidence": conf, "box": [10, 20, 110, 120], "area_ratio": area}
+            for c, conf, area in found
+        ]
+        # A fresh copy every time, because the detect route changes the boxes.
+        monkeypatch.setattr(routes_reports, "detect", lambda pixels: deepcopy(detections))
+
+    return set_result
+
+
+@pytest.fixture
+def create(client, fake_ai):
+    """Create a report through the API:  create(latitude=30.9, main_road=True)"""
+    fake_ai(("pothole", 0.9, 0.10))
+
+    def create_report(photo_seed=0, expect=201, **fields):
+        data = {"latitude": 30.9, "longitude": 75.85, "location_source": "map"} | fields
+        files = {"image": ("photo.jpg", make_photo(photo_seed), "image/jpeg")}
+        response = client.post("/api/v1/reports", data=data, files=files)
+        assert response.status_code == expect, response.text
+        return response.json()
+
+    return create_report

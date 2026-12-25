@@ -7,7 +7,14 @@ to turn our answers into JSON, and to write the /docs page.
 from datetime import datetime
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, PlainSerializer, computed_field
+from pydantic import (
+    BaseModel,
+    BeforeValidator,
+    ConfigDict,
+    Field,
+    PlainSerializer,
+    computed_field,
+)
 
 # ---------- Allowed words ----------
 # Literal means "exactly one of these words". Anything else gives a 422.
@@ -18,9 +25,20 @@ LocationSource = Literal["exif", "map", "manual"]
 Decision = Literal["pending", "confirmed", "rejected"]
 
 
+def empty_to_none(value):
+    """A dropdown set to "All" sends ?status= (empty). That means no filter."""
+    return value or None
+
+
+# The same words, but for filters in the address: empty or missing is fine.
+StatusFilter = Annotated[Status | None, BeforeValidator(empty_to_none)]
+CategoryFilter = Annotated[Category | None, BeforeValidator(empty_to_none)]
+PriorityFilter = Annotated[Priority | None, BeforeValidator(empty_to_none)]
+
+
 def to_iso_z(moment: datetime) -> str:
     """2026-12-25 10:30:00 -> "2026-12-25T10:30:00Z" (Z means UTC)."""
-    return moment.isoformat(timespec="seconds") + "Z"
+    return moment.strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 # A datetime that is always sent in the format above.
@@ -122,7 +140,7 @@ class ReportOut(ReportSummary):
 class ReportCreated(ReportOut):
     """Answer of POST /api/v1/reports: a ReportOut plus possible duplicates."""
 
-    possible_duplicates: list[str]  # tracking IDs
+    possible_duplicates: list[str] = []  # tracking IDs
 
 
 # ---------- Admin ----------

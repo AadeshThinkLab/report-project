@@ -15,10 +15,10 @@ from math import asin, cos, radians, sin, sqrt
 
 import imagehash
 from sqlalchemy import func
-from sqlalchemy.orm import defer
 from sqlmodel import Session, select
 
-from backend.models import DuplicateCandidate, Report
+from backend.models import DuplicateCandidate, Report, without_photos
+from backend.severity import calculate_severity
 
 MAX_DISTANCE_M = 50
 MAX_AGE_DAYS = 30
@@ -84,8 +84,7 @@ def find_duplicates(session: Session, new_report: Report) -> list[Report]:
             Report.created_at <= new_report.created_at,
             Report.latitude.between(new_report.latitude - 0.001, new_report.latitude + 0.001),
         )
-        # defer = don't load the photos, we only need their fingerprints.
-        .options(defer(Report.photo_jpeg), defer(Report.annotated_jpeg))
+        .options(*without_photos())  # we only need their fingerprints
     ).all()
 
     # Then compare exactly, one by one.
@@ -128,3 +127,24 @@ def count_confirmed(session: Session, original: Report) -> int:
             DuplicateCandidate.decision == "confirmed",
         )
     ).one()
+
+
+def recalculate_severity(session: Session, original: Report) -> None:
+    """Work out the severity again after the admin decided about a duplicate.
+
+    We start from zero instead of adding 3 to the old score. So clicking
+    "confirm" twice, or changing your mind, can never give a wrong score.
+    """
+    score, priority, breakdown = calculate_severity(
+        category=original.category,
+        area_ratio=original.area_ratio,
+        detection_count=original.detection_count,
+        near_sensitive=original.near_sensitive,
+        main_road=original.main_road,
+        hazard_reported=original.hazard_reported,
+        confirmed_duplicates=count_confirmed(session, original),
+        category_is_manual=original.category_is_manual,
+    )
+    original.severity_score = score
+    original.priority = priority
+    original.severity_breakdown = breakdown
