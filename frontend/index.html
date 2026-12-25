@@ -1,73 +1,160 @@
 <!DOCTYPE html>
-<!-- index.html: the first page of CivicLens.
-     Today it only has a "Check backend" button. Later (Day 6) this page
-     becomes the "Report a problem" form. -->
+<!-- index.html: the start page. Citizens report a problem here.
+     The code for this page is in js/report.js. -->
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <!-- Makes the page fit phone screens instead of showing a tiny desktop page. -->
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>CivicLens: report road problems</title>
+  <title>Report a problem | CivicLens</title>
+  <link rel="icon" href="img/logo.svg" type="image/svg+xml">
 
-  <!-- An empty icon, so the browser stops asking the server for /favicon.ico. -->
-  <link rel="icon" href="data:,">
-
-  <!-- All our styles live in one file. -->
+  <!-- Leaflet draws the map. It comes from a CDN (a public file server).
+       The version is fixed (1.9.4), so an update can't break our page.
+       "integrity" is a fingerprint: if someone changes the file on the CDN,
+       the browser refuses to run it. -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous">
   <link rel="stylesheet" href="css/style.css">
 
-  <!-- type="module" lets main.js use `import` to load api.js.
-       A module script also waits until the HTML below has loaded,
-       so main.js can safely look for the button. -->
-  <script type="module" src="js/main.js"></script>
+  <!-- "defer" and type="module" both wait until the HTML is ready, and they
+       run in this order. So Leaflet is there before report.js needs it. -->
+  <script defer src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"
+          integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin="anonymous"></script>
+  <script type="module" src="js/report.js"></script>
 </head>
 <body>
-  <!-- Header, main and footer each hold a .container,
-       which keeps the content centred and lined up on the left. -->
-  <header class="site-header">
-    <div class="container">
-      <a class="logo" href="index.html">CivicLens</a>
-    </div>
-  </header>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <!-- js/ui.js fills the header (logo and menu) and the footer on every page. -->
+  <header id="site-header" class="site-header"></header>
 
-  <main>
-    <div class="container">
-      <section class="intro">
-        <h1>Report potholes, cracks and garbage</h1>
-        <p>
-          Take a photo of the problem. CivicLens spots what it is, scores how
-          serious it is, and puts it on a public map so the city can fix the
-          worst problems first.
-        </p>
-      </section>
+  <main id="main">
+    <div class="container container-narrow">
 
-      <!-- The health-check card. aria-labelledby tells screen readers
-           that the heading below is this section's name. -->
-      <section class="card" aria-labelledby="health-title">
-        <h2 id="health-title">Is the server awake?</h2>
-        <p class="muted">
-          Press the button to ask the backend if it is running.
-        </p>
+      <div id="report-view">
+        <h1>Report a pothole, crack or garbage with one photo</h1>
+        <ol class="steps">
+          <li><strong>Add a photo</strong> Our AI looks for the problem in it.</li>
+          <li><strong>Mark the place</strong> So the city knows where to go.</li>
+          <li><strong>Follow your report</strong> You get an ID to check on it.</li>
+        </ol>
 
-        <div class="card-row">
-          <!-- main.js finds this button by its id. -->
-          <button id="check-backend-btn" class="btn" type="button">
-            Check backend
-          </button>
+        <!-- "novalidate" switches off the browser's own error bubbles.
+             report.js shows our messages under each field instead. -->
+        <form id="report-form" novalidate>
 
-          <!-- main.js writes the answer here.
-               role="status" makes screen readers read out each new message. -->
-          <p id="health-status" class="status" role="status">
-            Not checked yet.
-          </p>
-        </div>
-      </section>
+          <section class="panel" aria-labelledby="photo-title">
+            <h2 id="photo-title">Photo</h2>
+            <div class="field">
+              <label for="photo">Photo of the problem</label>
+              <!-- aria-describedby connects the hint and the error message to
+                   the field, so screen readers read them too. -->
+              <input type="file" id="photo" accept="image/jpeg,image/png,image/webp"
+                     aria-describedby="photo-hint photo-error">
+              <p id="photo-hint" class="hint">JPEG, PNG or WebP, at most 10 MB.</p>
+              <p id="photo-error" class="field-error"></p>
+            </div>
+
+            <!-- The preview, and next to it the AI's result -->
+            <div id="photos" class="two-columns" hidden>
+              <figure class="photo">
+                <img id="preview" alt="The photo you chose">
+                <figcaption>Your photo</figcaption>
+              </figure>
+              <figure id="annotated-figure" class="photo" hidden>
+                <img id="annotated" alt="Your photo with a box around each problem the AI found">
+                <figcaption>What the AI found</figcaption>
+              </figure>
+            </div>
+
+            <button type="button" id="analyse-btn" class="btn">Analyse photo</button>
+
+            <!-- report.js puts the result here. role="status" makes screen
+                 readers read it out when it appears. -->
+            <div id="analysis" role="status"></div>
+
+            <!-- Only shown if the AI finds nothing -->
+            <div id="category-field" class="field" hidden>
+              <label for="category">What is the problem?</label>
+              <select id="category" aria-describedby="category-error">
+                <option value="">Please choose</option>
+                <option value="pothole">Pothole</option>
+                <option value="crack">Crack</option>
+                <option value="garbage">Garbage</option>
+              </select>
+              <p id="category-error" class="field-error"></p>
+            </div>
+          </section>
+
+          <section class="panel" aria-labelledby="place-title">
+            <h2 id="place-title">Place</h2>
+            <p>Click the exact place on the map. You can move the marker by clicking again.</p>
+            <div class="row field">
+              <button type="button" id="photo-place-btn" class="btn btn-secondary" hidden>Use photo location</button>
+              <button type="button" id="find-me-btn" class="btn btn-secondary">Show my area on the map</button>
+            </div>
+            <div id="map" class="map field"></div>
+
+            <!-- These fields show the chosen place. You can also type in them,
+                 so the page works without a mouse and without the map. -->
+            <div class="place-fields">
+              <div>
+                <label for="latitude">Latitude</label>
+                <input type="number" id="latitude" step="any" min="-90" max="90"
+                       aria-describedby="latitude-error">
+              </div>
+              <div>
+                <label for="longitude">Longitude</label>
+                <input type="number" id="longitude" step="any" min="-180" max="180"
+                       aria-describedby="latitude-error">
+              </div>
+            </div>
+            <p id="latitude-error" class="field-error"></p>
+          </section>
+
+          <section class="panel" aria-labelledby="details-title">
+            <h2 id="details-title">Details</h2>
+            <div class="field">
+              <label for="description">Description (optional)</label>
+              <textarea id="description" rows="3" aria-describedby="description-hint description-error"></textarea>
+              <p id="description-hint" class="hint"><span id="description-count">0</span> of 500 characters. Everyone can read this, so leave out names and phone numbers.</p>
+              <p id="description-error" class="field-error"></p>
+            </div>
+            <fieldset>
+              <legend>Is any of this true?</legend>
+              <label class="check"><input type="checkbox" id="near-sensitive"> It is near a school or hospital</label>
+              <label class="check"><input type="checkbox" id="main-road"> It is on a main road</label>
+              <label class="check"><input type="checkbox" id="hazard-reported"> Someone had an accident or got hurt</label>
+            </fieldset>
+          </section>
+
+          <button type="submit" id="submit-btn" class="btn">Send report</button>
+        </form>
+      </div>
+
+      <!-- Shown instead of the form after the report was saved -->
+      <div id="success-view" hidden>
+        <h1 id="success-title" tabindex="-1">Thank you, your report is saved</h1>
+        <section class="panel">
+          <h2>Your tracking ID</h2>
+          <p id="tracking-id" class="tracking-id"></p>
+          <p>Write it down. You need it to follow your report.</p>
+          <div class="row">
+            <a id="track-link" class="btn">Track this report</a>
+            <a class="btn btn-secondary" href="index.html">Report another problem</a>
+          </div>
+        </section>
+        <div id="duplicate-warning"></div>
+        <section class="panel">
+          <h2>Severity</h2>
+          <div id="severity"></div>
+        </section>
+      </div>
+
     </div>
   </main>
 
-  <footer class="site-footer">
-    <div class="container">
-      <p>CivicLens student project, 2026–27</p>
-    </div>
-  </footer>
+  <footer id="site-footer" class="site-footer"></footer>
+  <noscript><p class="notice">CivicLens needs JavaScript. Please switch it on in your browser.</p></noscript>
 </body>
 </html>
