@@ -5,3 +5,11 @@ data/
 runs/
 __pycache__/
 .DS_Store
+
+# Test and notebook leftovers
+.pytest_cache/
+.ipynb_checkpoints/
+
+# PyTorch weights are big and the server does not need them.
+# models/best.onnx is NOT ignored: Render needs it, so commit that one.
+*.pt
