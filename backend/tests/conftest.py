@@ -52,6 +52,9 @@ def client(session):
 
 
 # ---------- Helpers for tests that need photos and reports ----------
+ADMIN = {"X-Admin-Token": "test-token"}
+
+
 def make_photo(seed: int = 0) -> bytes:
     """A small JPEG with big random blocks. The same seed = the same photo."""
     blocks = np.random.default_rng(seed).integers(0, 255, (8, 8, 3), dtype=np.uint8)

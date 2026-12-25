@@ -15,7 +15,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
-from backend import config, routes_reports
+from backend import config, routes_admin, routes_reports, routes_stats
 from backend.db import create_tables
 from backend.detector_onnx import load_model
 from backend.errors import add_error_handlers
@@ -59,6 +59,8 @@ def health():
 
 
 app.include_router(routes_reports.router)
+app.include_router(routes_admin.router)
+app.include_router(routes_stats.router)
 
 # This MUST be the last line. A mount at "/" matches EVERY path, and FastAPI
 # checks routes in the order they were added. If it came first, it would
